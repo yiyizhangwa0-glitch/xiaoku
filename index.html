@@ -325,6 +325,7 @@
           <h2>📝 笔记</h2>
           <div class="header-actions">
             <button id="sync-notes-from-notion-list-btn" class="btn btn-outline" title="从 Notion 同步文案/笔记">🔄 从Notion同步</button>
+            <button id="sync-copy-from-notion-list-btn" class="btn btn-primary" title="从独立的文案数据库一键拉取文案">📋 拉取文案</button>
             <button id="new-note-btn" class="btn btn-primary">+ 写新随笔</button>
           </div>
         </div>
@@ -727,6 +728,11 @@
               <p class="form-hint">在 Notion 待办数据库页面 → 右上角 ⋯ → 复制链接，ID 是链接中 / 后的那段</p>
             </div>
             <div class="form-group">
+              <label>📋 文案数据库 ID（连接你的文案库，填了才能一键从 Notion 拉取文案）</label>
+              <input type="text" id="notion-copy-db-id" placeholder="Notion 里文案表的数据库ID">
+              <p class="form-hint">在 Notion 文案数据库页面 → 右上角 ⋯ → 复制链接，ID 是链接中 / 后的那段。拉过来的每条都会自动标记为「📋 文案」类型，并带上「发布平台 / 文案标签」。</p>
+            </div>
+            <div class="form-group">
               <label>CORS 代理地址（可选，仅当连不上时用）</label>
               <input type="text" id="notion-proxy" placeholder="如 https://你的代理/ ，留空则直连">
             </div>
@@ -768,6 +774,7 @@
             <div class="sync-options">
               <button id="sync-all-notes-btn" class="btn btn-outline">同步所有随笔到Notion</button>
               <button id="sync-notes-from-notion-btn" class="btn btn-outline">⇩ 从Notion拉取笔记</button>
+              <button id="sync-copy-from-notion-btn" class="btn btn-primary">📋 一键拉取文案</button>
               <button id="sync-all-pdfs-btn" class="btn btn-outline">同步PDF列表</button>
               <button id="sync-selected-btn" class="btn btn-primary">同步选中项</button>
             </div>

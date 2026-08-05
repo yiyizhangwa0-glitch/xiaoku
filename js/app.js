@@ -127,14 +127,17 @@ function applySavedSettings() {
   const notionKey = SettingsDB.get('notionApiKey', '');
   const notionDb = SettingsDB.get('notionDbId', '');
   const notionTodoDb = SettingsDB.get('notionTodoDbId', '');
+  const notionCopyDb = SettingsDB.get('notionCopyDbId', '');
   const notionProxy = SettingsDB.get('notionProxy', '');
   const keyInput = document.getElementById('notion-api-key');
   const dbInput = document.getElementById('notion-db-id');
   const todoDbInput = document.getElementById('notion-todo-db-id');
+  const copyDbInput = document.getElementById('notion-copy-db-id');
   const proxyInput = document.getElementById('notion-proxy');
   if (keyInput) keyInput.value = notionKey;
   if (dbInput) dbInput.value = notionDb;
   if (todoDbInput) todoDbInput.value = notionTodoDb;
+  if (copyDbInput) copyDbInput.value = notionCopyDb;
   if (proxyInput) proxyInput.value = notionProxy;
 
   // 日记模块 Notion 数据库 ID
@@ -231,6 +234,7 @@ function bindEvents() {
   // 笔记操作
   document.getElementById('new-note-btn')?.addEventListener('click', () => openNoteEditor());
   document.getElementById('sync-notes-from-notion-list-btn')?.addEventListener('click', syncNotesFromNotion);
+  document.getElementById('sync-copy-from-notion-list-btn')?.addEventListener('click', syncCopyFromNotion);
   document.getElementById('save-note-btn')?.addEventListener('click', saveCurrentNote);
   document.getElementById('sync-to-notion-btn')?.addEventListener('click', syncCurrentNoteToNotion);
 
@@ -275,6 +279,7 @@ function bindEvents() {
   document.getElementById('save-todo-btn')?.addEventListener('click', saveTodo);
   document.getElementById('sync-todos-notion-btn')?.addEventListener('click', syncTodosFromNotion);
   document.getElementById('sync-notes-from-notion-btn')?.addEventListener('click', syncNotesFromNotion);
+  document.getElementById('sync-copy-from-notion-btn')?.addEventListener('click', syncCopyFromNotion);
   document.querySelectorAll('#todos-filter-bar .filter-chip').forEach(chip => {
     chip.addEventListener('click', () => {
       document.querySelectorAll('#todos-filter-bar .filter-chip').forEach(c => c.classList.remove('active'));
@@ -2009,11 +2014,13 @@ function saveNotionSettings() {
   const apiKey = document.getElementById('notion-api-key').value.trim();
   const dbId = document.getElementById('notion-db-id').value.trim();
   const todoDbId = document.getElementById('notion-todo-db-id').value.trim();
+  const copyDbId = document.getElementById('notion-copy-db-id').value.trim();
   const proxy = document.getElementById('notion-proxy').value.trim();
 
   SettingsDB.set('notionApiKey', apiKey);
   SettingsDB.set('notionDbId', dbId);
   SettingsDB.set('notionTodoDbId', todoDbId);
+  SettingsDB.set('notionCopyDbId', copyDbId);
   SettingsDB.set('notionProxy', proxy);
 
   // 日记模块数据库 ID
@@ -2402,6 +2409,80 @@ async function syncNotesFromNotion() {
     let msg = `✅ 已从 Notion 同步笔记：新增 ${added}，更新 ${updated}`;
     if (skippedPdf) msg += `（PDF 类 ${skippedPdf} 条已在小库以 PDF 模块管理，已跳过）`;
     showToast(msg);
+    if (typeof renderNotesList === 'function') renderNotesList();
+    if (typeof renderDashboard === 'function') renderDashboard();
+  } catch (err) {
+    showToast(`❌ 同步失败：${err.message}`);
+  }
+}
+
+// 从独立的「文案数据库」一键拉取文案到小库（每条强制 type=copy）
+async function syncCopyFromNotion() {
+  const apiKey = SettingsDB.get('notionApiKey', '');
+  const dbId = SettingsDB.get('notionCopyDbId', '');
+  if (!apiKey) { showToast('请先在 🔗 Notion 同步 页面填写 API Key'); navigateTo('notion'); return; }
+  if (!dbId) { showToast('请先在 🔗 Notion 同步 页面填写「📋 文案数据库 ID」'); navigateTo('notion'); return; }
+
+  showToast('⏳ 正在从 Notion 拉取文案...');
+  try {
+    const dbRes = await notionFetch(`https://api.notion.com/v1/databases/${dbId}`);
+    if (!dbRes.ok) {
+      const err = await dbRes.json().catch(() => ({}));
+      showToast(`❌ 文案数据库读取失败：${err.message || dbRes.status}`);
+      return;
+    }
+    const dbInfo = await dbRes.json();
+    const props = dbInfo.properties || {};
+    const titleKey = Object.keys(props).find(k => props[k].type === 'title') || '名称';
+    const contentKey = Object.keys(props).find(k => props[k].type === 'rich_text') || null;
+    const platformKey = props['发布平台'] ? '发布平台'
+      : (Object.keys(props).find(k => props[k].type === 'select') || null);
+    const copyTagsKey = props['文案标签'] ? '文案标签'
+      : (Object.keys(props).find(k => props[k].type === 'multi_select') || null);
+
+    let pages = [], startCursor = undefined;
+    do {
+      const qRes = await notionFetch(`https://api.notion.com/v1/databases/${dbId}/query`, {
+        method: 'POST',
+        body: JSON.stringify(startCursor ? { start_cursor: startCursor } : {})
+      });
+      const qData = await qRes.json();
+      if (!qRes.ok) throw new Error(qData.message || 'query failed');
+      pages = pages.concat(qData.results || []);
+      startCursor = qData.has_more ? qData.next_cursor : undefined;
+    } while (startCursor);
+
+    const localNotes = await NoteDB.getAll();
+    let added = 0, updated = 0;
+    for (const page of pages) {
+      const titleArr = page.properties?.[titleKey]?.title || [];
+      const title = titleArr.map(t => t.plain_text).join('') || '(无标题)';
+      const platform = platformKey ? (page.properties?.[platformKey]?.select?.name || '') : '';
+      const copyTags = copyTagsKey ? (page.properties?.[copyTagsKey]?.multi_select || []).map(t => t.name).filter(Boolean) : [];
+      let content = '';
+      if (contentKey) content = (page.properties?.[contentKey]?.rich_text || []).map(t => t.plain_text).join('');
+
+      const existing = localNotes.find(n => n.notionId === page.id);
+      if (existing) {
+        existing.title = title;
+        existing.type = 'copy';
+        existing.platform = platform;
+        existing.copyTags = copyTags;
+        if (content) existing.content = content;
+        existing.notionId = page.id;
+        await NoteDB.update(existing); updated++;
+      } else {
+        await NoteDB.add({
+          title, type: 'copy', content: content || '',
+          tags: [], category: '',
+          platform, copyTags,
+          source: '', summary: '', quotes: '',
+          notionId: page.id
+        });
+        added++;
+      }
+    }
+    showToast(`✅ 已从 Notion 拉取文案：新增 ${added}，更新 ${updated}`);
     if (typeof renderNotesList === 'function') renderNotesList();
     if (typeof renderDashboard === 'function') renderDashboard();
   } catch (err) {
