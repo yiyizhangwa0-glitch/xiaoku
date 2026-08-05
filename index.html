@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#fdf2f8">
+  <title>✨ 我的知识库 | My Knowledge Base</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ===== 加载动画 ===== -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-content">
+      <div class="splash-emoji">🌸</div>
+      <h1 class="splash-title">我的知识库</h1>
+      <p class="splash-subtitle">加载中...</p>
+      <div class="splash-loader">
+        <div class="loader-dot"></div>
+        <div class="loader-dot"></div>
+        <div class="loader-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 主应用容器 ===== -->
+  <div id="app" class="app-container hidden">
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+      <div class="nav-left">
+        <button id="menu-toggle" class="icon-btn" aria-label="菜单">
+          <svg class="menu-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <h1 class="app-title">🌸 我的知识库</h1>
+      </div>
+      <div class="nav-right">
+        <button id="search-btn" class="icon-btn" aria-label="搜索">🔍</button>
+        <button id="view-toggle" class="icon-btn" aria-label="切换视图" title="切换手机/电脑视图">📱</button>
+        <button id="theme-toggle" class="icon-btn" aria-label="切换主题">🌙</button>
+      </div>
+    </header>
+
+    <!-- 侧边栏菜单 -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-overlay" id="sidebar-overlay"></div>
+      <div class="sidebar-panel">
+        <div class="sidebar-header" id="profile-open-btn" role="button" tabindex="0" title="点击设置头像">
+          <img id="sidebar-avatar-img" class="user-avatar sidebar-only-avatar" alt="头像">
+        </div>
+        <nav class="sidebar-nav">
+          <a href="#" data-page="dashboard" class="nav-item active">
+            <span class="nav-icon">🏠</span> 首页概览
+          </a>
+          <a href="#" data-page="categories" class="nav-item">
+            <span class="nav-icon">📂</span> 分类管理
+          </a>
+          <a href="#" data-page="pdfs" class="nav-item">
+            <span class="nav-icon">📚</span> PDF知识库
+          </a>
+          <a href="#" data-page="notes" class="nav-item">
+            <span class="nav-icon">📝</span> 笔记
+          </a>
+          <a href="#" data-page="memos" class="nav-item">
+            <span class="nav-icon">📌</span> 备忘录
+          </a>
+          <a href="#" data-page="tips" class="nav-item">
+            <span class="nav-icon">💡</span> 生活攻略
+          </a>
+          <a href="#" data-page="todos" class="nav-item">
+            <span class="nav-icon">✅</span> 待办清单
+          </a>
+          <a href="#" data-page="journals" class="nav-item">
+            <span class="nav-icon">📔</span> 我的日记
+          </a>
+        </nav>
+        <div class="sidebar-divider"></div>
+        <nav class="sidebar-nav">
+          <a href="#" data-page="secrets" class="nav-item">
+            <span class="nav-icon">🔒</span> 小秘密
+          </a>
+          <a href="#" data-page="notion" class="nav-item">
+            <span class="nav-icon">🔗</span> Notion 同步
+          </a>
+          <a href="#" data-page="settings" class="nav-item">
+            <span class="nav-icon">⚙️</span> 设置
+          </a>
+        </nav>
+          <div class="sidebar-footer">
+            <p class="version-info">v1.2.0 ✨</p>
+          </div>
+      </div>
+    </aside>
+
+    <!-- 搜索面板 -->
+    <div id="search-panel" class="search-panel hidden">
+      <div class="search-header">
+        <input type="text" id="search-input" placeholder="搜索笔记、PDF、备忘录..." autocomplete="off">
+        <button id="search-close" class="icon-btn">✕</button>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+      <!-- ===== 首页概览 ===== -->
+      <section id="page-dashboard" class="page active">
+        <div class="welcome-banner">
+          <div class="banner-bg"></div>
+          <div class="banner-content">
+            <h2>欢迎回来 ✨</h2>
+            <p id="greeting-text">今天也要元气满满哦～</p>
+            <div class="quick-stats" id="quick-stats">
+              <div class="stat-card stat-pink">
+                <span class="stat-number" id="stat-pdfs">0</span>
+                <span class="stat-label">PDF 文档</span>
+              </div>
+              <div class="stat-card stat-purple">
+                <span class="stat-number" id="stat-notes">0</span>
+                <span class="stat-label">篇笔记</span>
+              </div>
+              <div class="stat-card stat-yellow">
+                <span class="stat-number" id="stat-memos">0</span>
+                <span class="stat-label">条备忘</span>
+              </div>
+              <div class="stat-card stat-mint">
+                <span class="stat-number" id="stat-todos">0</span>
+                <span class="stat-label">待办事项</span>
+              </div>
+              <div class="stat-card stat-rose">
+                <span class="stat-number" id="stat-journals">0</span>
+                <span class="stat-label">篇日记</span>
+              </div>
+              <div class="stat-card stat-tips">
+                <span class="stat-number" id="stat-tips">0</span>
+                <span class="stat-label">条攻略</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- 最近添加的PDF -->
+          <div class="dash-section">
+            <h3 class="section-title">📚 最近添加的 PDF</h3>
+            <div id="recent-pdfs" class="recent-list"></div>
+          </div>
+          <!-- 最新随笔 -->
+          <div class="dash-section">
+            <h3 class="section-title">📝 最新随笔</h3>
+            <div id="recent-notes" class="recent-list"></div>
+          </div>
+          <!-- 待办/备忘 -->
+          <div class="dash-section full-width">
+            <h3 class="section-title">📌 最近备忘</h3>
+            <div id="recent-memos" class="memo-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 分类管理 ===== -->
+      <section id="page-categories" class="page">
+        <div class="page-header">
+          <h2>📂 分类管理</h2>
+          <button id="add-category-btn" class="btn btn-primary">+ 新建分类</button>
+        </div>
+        <p class="category-index-tip">💡 这页是你的「分类索引」：上方是八大生活分类，点开后看小分类，并一键跳去对应的生活攻略 / PDF / 笔记。</p>
+        <div id="category-big-grid" class="category-big-grid"></div>
+        <div id="category-sub-wrap" class="category-sub-wrap hidden">
+          <div class="category-breadcrumb" id="category-breadcrumb"></div>
+          <div class="category-module-links" id="category-module-links"></div>
+        </div>
+        <h3 class="category-sub-title">🏷️ 我的小分类</h3>
+        <div id="category-list" class="category-grid"></div>
+        <!-- 添加分类弹窗 -->
+        <div id="category-modal" class="modal hidden">
+          <div class="modal-overlay"></div>
+          <div class="modal-content">
+            <h3>新建分类</h3>
+            <div class="form-group">
+              <label>分类名称</label>
+              <input type="text" id="cat-name" placeholder="例如：社交技巧">
+            </div>
+            <div class="form-group">
+              <label>选择图标</label>
+              <div id="emoji-picker" class="emoji-picker">
+                <span data-emoji="💬">💬</span><span data-emoji="💼">💼</span><span data-emoji="🎯">🎯</span>
+                <span data-emoji="📚">📚</span><span data-emoji="🎨">🎨</span><span data-emoji="💡">💡</span>
+                <span data-emoji="❤️">❤️</span><span data-emoji="⭐">⭐</span><span data-emoji="🌟">🌟</span>
+                <span data-emoji="🔥">🔥</span><span data-emoji="🌈">🌈</span><span data-emoji="🍀">🍀</span>
+                <span data-emoji="🎵">🎵</span><span data-emoji="🍎">🍎</span><span data-emoji="🐱">🐱</span>
+                <span data-emoji="🦋">🦋</span><span data-emoji="🌸">🌸</span><span data-emoji="🌺">🌺</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>选择颜色</label>
+              <div id="color-picker" class="color-picker">
+                <span data-color="#fce7f3" style="background:#fce7f3;border:2px solid #f9a8d4"></span>
+                <span data-color="#e9d5ff" style="background:#e9d5ff;border:2px solid #c084fc"></span>
+                <span data-color="#fef3c7" style="background:#fef3c7;border:2px solid #fbbf24"></span>
+                <span data-color="#dbeafe" style="background:#dbeafe;border:2px solid #60a5fa"></span>
+                <span data-color="#d1fae5" style="background:#d1fae5;border:2px solid #34d399"></span>
+                <span data-color="#fed7aa" style="background:#fed7aa;border:2px solid #fb923c"></span>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button class="btn btn-cancel" onclick="closeCategoryModal()">取消</button>
+              <button class="btn btn-primary" id="save-category-btn">保存</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== PDF知识库 ===== -->
+      <section id="page-pdfs" class="page">
+        <div class="page-header">
+          <h2>📚 PDF 知识库</h2>
+          <div class="header-actions">
+            <select id="pdf-filter-category" class="filter-select">
+              <option value="">全部分类</option>
+            </select>
+            <button id="upload-pdf-btn" class="btn btn-primary">+ 上传 PDF</button>
+          </div>
+        </div>
+        <div id="pdf-list" class="pdf-grid"></div>
+        <!-- PDF上传区域 -->
+        <div id="upload-modal" class="modal hidden">
+          <div class="modal-overlay"></div>
+          <div class="modal-content modal-lg">
+            <h3>上传 PDF 文档</h3>
+            <div id="drop-zone" class="drop-zone">
+              <div class="drop-zone-content">
+                <span class="drop-icon">📁</span>
+                <p>拖拽 PDF 到这里，或点击选择文件</p>
+                <p class="drop-hint">支持 .pdf 格式</p>
+              </div>
+              <input type="file" id="pdf-file-input" accept=".pdf" hidden>
+            </div>
+            <div class="form-group">
+              <label>标题</label>
+              <input type="text" id="pdf-title" placeholder="输入文档标题">
+            </div>
+            <div class="form-group">
+              <label>选择分类</label>
+              <select id="pdf-category" class="filter-select">
+                <option value="">未分类</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>标签（用逗号分隔）</label>
+              <input type="text" id="pdf-tags" placeholder="例如：社交, 沟通, 技巧">
+            </div>
+            <div class="form-group">
+              <label>备注</label>
+              <textarea id="pdf-note" placeholder="添加一些备注..."></textarea>
+            </div>
+            <div class="modal-actions">
+              <button class="btn btn-cancel" onclick="closeUploadModal()">取消</button>
+              <button class="btn btn-primary" id="confirm-upload-btn">上传</button>
+            </div>
+          </div>
+        </div>
+        <!-- PDF预览 -->
+        <div id="pdf-viewer-modal" class="modal hidden">
+          <div class="modal-overlay"></div>
+          <div class="modal-content modal-fullscreen pdf-viewer-wrap" id="pdf-viewer-wrap">
+            <div class="viewer-header cute-header">
+              <button class="icon-btn" onclick="closePdfViewer()" title="返回/关闭">←</button>
+              <h3 id="viewer-title">PDF 预览</h3>
+              <div class="viewer-actions">
+                <button class="icon-btn" id="viewer-highlight-toggle" title="高亮收藏">✨</button>
+                <button class="icon-btn" id="viewer-download" title="下载">⬇️</button>
+                <button class="icon-btn" id="viewer-collect-tip" title="全部收入攻略">📌</button>
+                <button class="icon-btn" id="pdf-fullscreen" title="全屏沉浸观看">⛶</button>
+                <button class="icon-btn" onclick="closePdfViewer()" title="关闭">✕</button>
+              </div>
+            </div>
+            <div class="pdf-toolbar">
+              <button class="pdf-tool-btn" id="pdf-prev-page" title="上一页">↑</button>
+              <span class="pdf-page-indicator" id="pdf-page-indicator">1 / 1</span>
+              <button class="pdf-tool-btn" id="pdf-next-page" title="下一页">↓</button>
+              <span class="pdf-tool-sep"></span>
+              <span class="pdf-total" id="pdf-total-pages"></span>
+              <span class="pdf-tool-sep"></span>
+              <button class="pdf-tool-btn" id="pdf-zoom-out" title="缩小">－</button>
+              <span class="pdf-zoom-level" id="pdf-zoom-level">适应</span>
+              <button class="pdf-tool-btn" id="pdf-zoom-in" title="放大">＋</button>
+            </div>
+            <div class="viewer-body">
+              <div id="pdf-scroll" class="pdf-scroll">
+                <div id="pdf-pages" class="pdf-pages"></div>
+              </div>
+              <!-- 高亮收集面板 -->
+              <div id="pdf-highlight-panel" class="highlight-panel hidden">
+                <div class="highlight-panel-header">
+                  <span>✨ 高亮收藏夹</span>
+                  <span class="highlight-count" id="highlight-count">0 条</span>
+                </div>
+                <div class="highlight-input-wrap">
+                  <textarea id="highlight-text-input" class="highlight-text-input" placeholder="在 PDF 中选中文字，复制后粘贴到这里…&#10;或直接输入想记录的内容"></textarea>
+                  <button class="btn btn-primary btn-sm" id="save-highlight-btn">💾 存入高亮</button>
+                </div>
+                <div id="highlight-list" class="highlight-list"></div>
+                <div class="highlight-panel-footer">
+                  <button class="btn btn-outline btn-sm" id="collect-all-highlights-btn">📌 全部 → 攻略</button>
+                </div>
+              </div>
+            </div>
+            <div id="pdf-meta" class="pdf-meta"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 笔记 ===== -->
+      <section id="page-notes" class="page">
+        <div class="page-header">
+          <h2>📝 笔记</h2>
+          <div class="header-actions">
+            <button id="sync-notes-from-notion-list-btn" class="btn btn-outline" title="从 Notion 同步文案/笔记">🔄 从Notion同步</button>
+            <button id="new-note-btn" class="btn btn-primary">+ 写新随笔</button>
+          </div>
+        </div>
+        <div id="notes-filter-bar" class="filter-bar">
+          <button class="filter-chip active" data-filter="all">全部</button>
+          <button class="filter-chip" data-filter="essay">📝 笔记</button>
+          <button class="filter-chip" data-filter="inspiration">💡 灵感</button>
+          <button class="filter-chip" data-filter="diary">📔 日记</button>
+          <button class="filter-chip" data-filter="article">📄 文章</button>
+          <button class="filter-chip" data-filter="reading">📚 读书笔记</button>
+          <button class="filter-chip" data-filter="copy">📋 文案</button>
+        </div>
+        <div id="notes-list" class="notes-list"></div>
+        <!-- 笔记编辑器 -->
+        <div id="note-editor-modal" class="modal hidden">
+          <div class="modal-overlay"></div>
+          <div class="modal-content modal-lg">
+            <div class="editor-header">
+              <div class="editor-actions-left">
+                <button class="icon-btn" onclick="closeNoteEditor()" title="返回">← 返回</button>
+              </div>
+              <span class="editor-status" id="editor-status">已保存</span>
+              <div class="editor-actions-right">
+                <button class="btn btn-sm btn-outline" id="sync-to-notion-btn" title="同步到Notion">🔗 Notion</button>
+                <button class="btn btn-sm btn-primary" id="save-note-btn">保存</button>
+              </div>
+            </div>
+            <input type="text" id="note-title-input" class="note-title-input" placeholder="无标题笔记...">
+            <div class="editor-toolbar">
+              <button data-cmd="bold" class="toolbar-btn"><b>B</b></button>
+              <button data-cmd="italic" class="toolbar-btn"><i>I</i></button>
+              <button data-cmd="underline" class="toolbar-btn"><u>U</u></button>
+              <button data-cmd="strikeThrough" class="toolbar-btn"><s>S</s></button>
+              <span class="toolbar-divider"></span>
+              <button data-cmd="insertUnorderedList" class="toolbar-btn">• 列表</button>
+              <button data-cmd="insertOrderedList" class="toolbar-btn">1. 列表</button>
+              <span class="toolbar-divider"></span>
+              <button data-cmd="formatBlock" data-value="h2" class="toolbar-btn">H2</button>
+              <button data-cmd="formatBlock" data-value="blockquote" class="toolbar-btn">引用</button>
+              <span class="toolbar-divider"></span>
+              <button id="insert-image-btn" class="toolbar-btn">🖼️ 图片</button>
+              <input type="file" id="note-image-input" accept="image/*" hidden>
+            </div>
+            <div id="note-editor" class="note-editor" contenteditable="true" data-placeholder="开始书写你的想法..."></div>
+            <div class="editor-footer">
+              <select id="note-type-select" class="filter-select">
+                <option value="essay">📝 笔记</option>
+                <option value="inspiration">💡 灵感</option>
+                <option value="diary">📔 日记</option>
+                <option value="article">📄 文章</option>
+                <option value="reading">📚 读书笔记</option>
+                <option value="copy">📋 文案</option>
+              </select>
+              <select id="note-category-select" class="filter-select">
+                <option value="">未分类</option>
+              </select>
+              <input type="text" id="note-tags-input" class="tag-input" placeholder="标签（逗号分隔）">
+            </div>
+            <div id="note-extra-fields" class="note-extra-fields">
+              <div class="form-group note-field-article hidden">
+                <label>📎 文章出处</label>
+                <input type="text" id="note-source-input" class="tag-input" placeholder="如：公众号《XX》/ 书名 / 网页链接">
+              </div>
+              <div class="note-field-reading hidden">
+                <div class="form-group">
+                  <label>📖 故事梗概</label>
+                  <textarea id="note-summary-input" class="note-extra-textarea" placeholder="简单记一下这本书 / 文章的故事梗概…"></textarea>
+                </div>
+                <div class="form-group">
+                  <label>✨ 金句收藏</label>
+                  <textarea id="note-quotes-input" class="note-extra-textarea" placeholder="一句句喜欢的句子，用换行分隔…"></textarea>
+                </div>
+              </div>
+              <div class="note-field-copy hidden">
+                <div class="form-group">
+                  <label>📱 发布平台</label>
+                  <select id="note-platform-input" class="filter-select">
+                    <option value="">不限</option>
+                    <option value="小红书">📕 小红书</option>
+                    <option value="朋友圈">🟢 朋友圈</option>
+                    <option value="抖音">🎵 抖音</option>
+                    <option value="微博">🔶 微博</option>
+                    <option value="公众号">📄 公众号</option>
+                    <option value="其他">✨ 其他</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>🏷️ 文案标签（用途 / 主题）</label>
+                  <input type="text" id="note-copy-tags-input" class="tag-input" placeholder="如：护肤种草, 节日祝福">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 小秘密（加密） ===== -->
+      <section id="page-secrets" class="page">
+        <div class="page-header">
+          <h2>🔒 小秘密</h2>
+          <button id="lock-secret-btn" class="btn btn-outline hidden">🔓 上锁</button>
+        </div>
+
+        <!-- 解锁 / 设置主密码 -->
+        <div id="secret-lock-screen" class="secret-lock-screen">
+          <div class="secret-lock-card">
+            <div class="secret-lock-emoji">🔐</div>
+            <h3 id="secret-lock-title">输入主密码</h3>
+            <p class="secret-lock-tip" id="secret-lock-tip">小秘密用主密码加密保存在本机，别人打不开。请牢记，忘记无法找回哦～</p>
+            <input type="password" id="secret-pass-input" class="secret-pass-input" placeholder="输入主密码" autocomplete="off">
+            <input type="password" id="secret-pass-confirm" class="secret-pass-input hidden" placeholder="再输入一次确认" autocomplete="off">
+            <button class="btn btn-primary" id="secret-unlock-btn" style="margin-top:6px">🔓 解锁 / 进入</button>
+          </div>
+        </div>
+
+        <!-- 秘密列表 -->
+        <div id="secret-list-wrap" class="hidden">
+          <button id="new-secret-btn" class="btn btn-primary" style="margin-bottom:14px">+ 新建秘密</button>
+          <div id="secret-list" class="secret-list"></div>
+        </div>
+
+        <!-- 新建/编辑秘密弹窗 -->
+        <div id="secret-modal" class="modal hidden">
+          <div class="modal-overlay"></div>
+          <div class="modal-content modal-lg">
+            <div class="editor-header">
+              <div class="editor-actions-left">
+                <button class="icon-btn" onclick="closeSecretModal()" title="返回">← 返回</button>
+              </div>
+              <span class="editor-status">🔒 加密保存</span>
+              <div class="editor-actions-right">
+                <button class="btn btn-sm btn-primary" id="save-secret-btn">保存</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>秘密类型</label>
+              <select id="secret-type-select" class="filter-select">
+                <option value="password">🔑 账号密码</option>
+                <option value="text">📝 文字</option>
+                <option value="image">🖼️ 图片</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>标题</label>
+              <input type="text" id="secret-title-input" placeholder="如：微博账号 / 一段悄悄话 / 证件照">
+            </div>
+            <div id="secret-fields-password">
+              <div class="form-group">
+                <label>网站 / 平台</label>
+                <input type="text" id="secret-site-input" placeholder="如：weibo.com">
+              </div>
+              <div class="form-group">
+                <label>账号 / 用户名</label>
+                <input type="text" id="secret-account-input" placeholder="登录账号">
+              </div>
+              <div class="form-group">
+                <label>密码</label>
+                <input type="text" id="secret-password-input" placeholder="密码">
+              </div>
+            </div>
+            <div id="secret-fields-text" class="hidden">
+              <div class="form-group">
+                <label>内容</label>
+                <textarea id="secret-text-input" placeholder="写点不想被别人看到的话…"></textarea>
+              </div>
+            </div>
+            <div id="secret-fields-image" class="hidden">
+              <div class="form-group">
+                <label>选择图片（私密，会加密保存）</label>
+                <input type="file" id="secret-image-input" accept="image/*">
+              </div>
+              <div id="secret-image-preview" class="secret-image-preview"></div>
+            </div>
+            <div class="form-group">
+              <label>备注（可选）</label>
+              <textarea id="secret-note-input" placeholder="补充说明…"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 备忘录 ===== -->
+      <section id="page-memos" class="page">
+        <div class="page-header">
+          <h2>📌 备忘录</h2>
+          <button id="new-memo-btn" class="btn btn-primary">+ 新建备忘</button>
+        </div>
+        <div id="memos-list" class="memos-list"></div>
+        <!-- 快速添加备忘 -->
+        <div id="quick-memo" class="quick-memo">
+          <input type="text" id="quick-memo-input" placeholder="快速记录一个想法..." />
+          <button id="quick-memo-add" class="btn btn-primary btn-sm">添加</button>
+        </div>
+      </section>
+
+      <!-- ===== 待办清单 ===== -->
+      <section id="page-todos" class="page">
+        <div class="page-header">
+          <h2>✅ 待办清单</h2>
+          <div class="header-actions">
+            <button id="sync-todos-notion-btn" class="btn btn-outline" title="从Notion同步">🔄 从Notion同步</button>
+            <button id="new-todo-btn" class="btn btn-primary">+ 新建待办</button>
+          </div>
+        </div>
+        <div id="todos-filter-bar" class="filter-bar">
+          <button class="filter-chip active" data-filter="all">全部</button>
+          <button class="filter-chip" data-filter="active">进行中</button>
+          <button class="filter-chip" data-filter="done">已完成</button>
+        </div>
+        <div id="todos-type-filter-bar" class="filter-bar">
+          <span class="filter-label">类型：</span>
+          <button class="filter-chip active" data-type="all">全部</button>
+          <button class="filter-chip" data-type="life">🌸 生活</button>
+          <button class="filter-chip" data-type="study">📚 学习</button>
+          <button class="filter-chip" data-type="work">💼 工作</button>
+        </div>
+        <div id="todos-list" class="todos-list"></div>
+        <!-- 新建/编辑待办弹窗 -->
+        <div id="todo-modal" class="modal hidden">
+          <div class="modal-overlay"></div>
+          <div class="modal-content">
+            <h3 id="todo-modal-title">新建待办</h3>
+            <div class="form-group">
+              <label>待办内容</label>
+              <input type="text" id="todo-title" placeholder="要做什么？">
+            </div>
+            <div class="form-group">
+              <label>类型</label>
+              <select id="todo-type" class="filter-select">
+                <option value="life">🌸 生活</option>
+                <option value="study">📚 学习</option>
+                <option value="work">💼 工作</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>截止日期（可选）</label>
+              <input type="date" id="todo-due" class="filter-select">
+            </div>
+            <div class="form-group">
+              <label>优先级</label>
+              <select id="todo-priority" class="filter-select">
+                <option value="low">🌿 低</option>
+                <option value="medium" selected>⭐ 中</option>
+                <option value="high">🔥 高</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>备注（可选）</label>
+              <textarea id="todo-note" placeholder="补充说明..."></textarea>
+            </div>
+            <div class="modal-actions">
+              <button class="btn btn-cancel" onclick="closeTodoModal()">取消</button>
+              <button class="btn btn-primary" id="save-todo-btn">保存</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 我的日记 ===== -->
+      <section id="page-journals" class="page">
+        <div class="page-header">
+          <h2>📔 我的日记</h2>
+          <button id="new-journal-btn" class="btn btn-primary">✍️ 写日记</button>
+        </div>
+
+        <!-- 模块总览（Hub） -->
+        <div id="journal-hub">
+          <p class="journal-subtitle">选择一个心情角落，开始记录今天 ✨</p>
+          <div id="journal-modules" class="journal-modules"></div>
+        </div>
+
+        <!-- 模块详情 -->
+        <div id="journal-detail" class="hidden">
+          <div class="journal-detail-header">
+            <button id="journal-back-btn" class="btn btn-ghost">← 返回</button>
+            <h3 id="journal-detail-title">☀️ 晨间日记</h3>
+            <div class="header-actions">
+              <button id="sync-journal-notion-btn" class="btn btn-outline" title="从Notion同步">🔄 同步</button>
+              <button id="new-journal-entry-btn" class="btn btn-primary">+ 新建</button>
+            </div>
+          </div>
+          <div id="journal-entries" class="journal-entries"></div>
+        </div>
+
+        <!-- 日记编辑器弹窗 -->
+        <div id="journal-editor-modal" class="modal hidden">
+          <div class="modal-overlay"></div>
+          <div class="modal-content modal-lg">
+            <div class="editor-header">
+              <div class="editor-actions-left">
+                <button class="icon-btn" onclick="closeJournalEditor()" title="返回">← 返回</button>
+              </div>
+              <span class="editor-status" id="journal-editor-status">已保存</span>
+              <div class="editor-actions-right">
+                <button class="btn btn-sm btn-outline" id="sync-journal-entry-btn" title="同步到Notion">🔗 Notion</button>
+                <button class="btn btn-sm btn-primary" id="save-journal-btn">保存</button>
+              </div>
+            </div>
+            <input type="text" id="journal-title-input" class="note-title-input" placeholder="今天想记点什么...">
+            <div class="journal-meta-row">
+              <div class="form-group journal-module-group">
+                <label>日记类型</label>
+                <select id="journal-module-select" class="filter-select">
+                  <option value="morning">☀️ 晨间日记</option>
+                  <option value="gratitude">💖 感恩日记</option>
+                  <option value="emotion">🎭 情感收集箱</option>
+                  <option value="review">🔄 复盘库</option>
+                </select>
+              </div>
+              <div class="form-group journal-date-group">
+                <label>日期</label>
+                <input type="date" id="journal-date" class="filter-select">
+              </div>
+              <div class="form-group journal-mood-group">
+                <label>今天的心情</label>
+                <div id="journal-mood-picker" class="mood-picker">
+                  <span data-mood="😊">😊</span><span data-mood="😌">😌</span>
+                  <span data-mood="🥰">🥰</span><span data-mood="😎">😎</span>
+                  <span data-mood="🤔">🤔</span><span data-mood="😢">😢</span>
+                  <span data-mood="😡">😡</span><span data-mood="😴">😴</span>
+                  <span data-mood="🌟">🌟</span><span data-mood="😇">😇</span>
+                </div>
+              </div>
+            </div>
+            <div id="journal-editor" class="note-editor" contenteditable="true" data-placeholder="在这里自由书写..."></div>
+            <div class="editor-footer">
+              <input type="text" id="journal-tags-input" class="tag-input" placeholder="标签（逗号分隔），如：成长, 复盘">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 生活攻略（碎片 TIPS 收集） ===== -->
+      <section id="page-tips" class="page">
+        <div class="page-header">
+          <h2>💡 生活攻略</h2>
+          <button id="new-tip-btn" class="btn btn-primary">+ 收一条</button>
+        </div>
+        <p class="tips-subtitle">刷到的碎片知识、好用的小技巧，随手收集进来，分门别类慢慢攒成你的攻略库 ✨</p>
+        <div id="tips-filter-bar" class="filter-bar"></div>
+        <div id="tips-list" class="tips-list"></div>
+
+        <!-- 攻略编辑器 -->
+        <div id="tip-editor-modal" class="modal hidden">
+          <div class="modal-overlay"></div>
+          <div class="modal-content modal-lg">
+            <div class="editor-header">
+              <div class="editor-actions-left">
+                <button class="icon-btn" onclick="closeTipEditor()" title="返回">← 返回</button>
+              </div>
+              <span class="editor-status" id="tip-editor-status">已保存</span>
+              <div class="editor-actions-right">
+                <button class="btn btn-sm btn-primary" id="save-tip-btn">保存</button>
+              </div>
+            </div>
+            <input type="text" id="tip-title-input" class="note-title-input" placeholder="这条例略叫什么？">
+            <div class="tip-meta-row">
+              <div class="form-group">
+                <label>大分类</label>
+                <select id="tip-bigcat-select" class="filter-select"></select>
+              </div>
+              <div class="form-group">
+                <label>小分类（可选）</label>
+                <input type="text" id="tip-subcat-input" class="filter-select" placeholder="如：收纳技巧">
+              </div>
+            </div>
+            <div class="tip-images">
+              <div id="tip-image-preview" class="tip-image-preview"></div>
+              <button class="btn btn-outline btn-sm" id="tip-add-image-btn" type="button">🖼️ 添加图片</button>
+              <input type="file" id="tip-image-input" accept="image/*" multiple hidden>
+            </div>
+            <div id="tip-editor" class="note-editor" contenteditable="true" data-placeholder="写点什么…可以直接粘贴文字，或上传截图省得手打"></div>
+            <div class="editor-footer">
+              <input type="text" id="tip-tags-input" class="tag-input" placeholder="标签（逗号分隔）">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Notion 同步 ===== -->
+      <section id="page-notion" class="page">
+        <div class="page-header">
+          <h2>🔗 Notion 同步</h2>
+        </div>
+        <div class="notion-setup">
+          <div class="setup-card">
+            <h3>⚙️ 连接设置</h3>
+            <div class="form-group">
+              <label>Notion API Key (Integration Token)</label>
+              <input type="password" id="notion-api-key" placeholder="ntn_或secret_开头">
+              <p class="form-hint">在 notion.so/my-integrations 创建获取</p>
+            </div>
+            <div class="form-group">
+              <label>默认数据库 ID（知识库，可选）</label>
+              <input type="text" id="notion-db-id" placeholder="知识库数据库ID，留空则自动创建">
+            </div>
+            <div class="form-group">
+              <label>待办数据库 ID（连接你的 To-Do 系统，必填才能同步待办）</label>
+              <input type="text" id="notion-todo-db-id" placeholder="Notion 里待办表的数据库ID">
+              <p class="form-hint">在 Notion 待办数据库页面 → 右上角 ⋯ → 复制链接，ID 是链接中 / 后的那段</p>
+            </div>
+            <div class="form-group">
+              <label>CORS 代理地址（可选，仅当连不上时用）</label>
+              <input type="text" id="notion-proxy" placeholder="如 https://你的代理/ ，留空则直连">
+            </div>
+            <div class="form-group journal-db-group">
+              <label>📔 日记模块 — Notion 数据库 ID（每个模块独立连接）</label>
+              <div class="journal-db-fields">
+                <div class="journal-db-field">
+                  <span class="journal-db-label">☀️ 晨间日记</span>
+                  <input type="text" id="notion-journal-morning" placeholder="晨间日记数据库ID">
+                </div>
+                <div class="journal-db-field">
+                  <span class="journal-db-label">💖 感恩日记</span>
+                  <input type="text" id="notion-journal-gratitude" placeholder="感恩日记数据库ID">
+                </div>
+                <div class="journal-db-field">
+                  <span class="journal-db-label">🎭 情感收集箱</span>
+                  <input type="text" id="notion-journal-emotion" placeholder="情感收集箱数据库ID">
+                </div>
+                <div class="journal-db-field">
+                  <span class="journal-db-label">🔄 复盘库</span>
+                  <input type="text" id="notion-journal-review" placeholder="复盘库数据库ID">
+                </div>
+              </div>
+              <p class="form-hint">和待办一样：在 Notion 对应数据库页 → ⋯ → 复制链接，取 / 后的那段。每个模块可连接你 Notion 里不同的数据库。</p>
+            </div>
+            <button id="test-notion-btn" class="btn btn-outline">测试连接</button>
+            <button id="save-notion-btn" class="btn btn-primary">保存设置</button>
+            <div id="notion-status" class="notion-status"></div>
+            <p class="form-hint" style="margin-top:10px;line-height:1.6">
+              ⚠️ 若测试连接提示「网络错误」：多半是当前托管环境(CloudStudio)的安全策略拦截了对
+              api.notion.com 的请求。解决办法——在电脑本地用 <code>python -m http.server</code> 打开本应用，
+              或把整个文件夹用任意静态服务器托管，即可正常连接 Notion（移动端也同理）。
+            </p>
+          </div>
+
+          <div class="setup-card">
+            <h3>📤 同步操作</h3>
+            <p class="card-desc">将本地内容同步到你的 Notion 数据库</p>
+            <div class="sync-options">
+              <button id="sync-all-notes-btn" class="btn btn-outline">同步所有随笔到Notion</button>
+              <button id="sync-notes-from-notion-btn" class="btn btn-outline">⇩ 从Notion拉取笔记</button>
+              <button id="sync-all-pdfs-btn" class="btn btn-outline">同步PDF列表</button>
+              <button id="sync-selected-btn" class="btn btn-primary">同步选中项</button>
+            </div>
+          </div>
+
+          <div class="setup-card">
+            <h3>📱 iOS 快捷指令设置</h3>
+            <div class="shortcut-guide">
+              <div class="shortcut-step">
+                <span class="step-num">1</span>
+                <p>在 iOS「快捷指令」App 中创建新快捷方式</p>
+              </div>
+              <div class="shortcut-step">
+                <span class="step-num">2</span>
+                <p>添加「获取URL内容」动作，填入 Web App 地址</p>
+              </div>
+              <div class="shortcut-step">
+                <span class="step-num">3</span>
+                <p>使用 Notion 的 API 将内容写入指定数据库</p>
+              </div>
+              <div class="shortcut-step">
+                <span class="step-num">4</span>
+                <p>添加到主屏幕，随时一键调用！</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="setup-card diag-card">
+            <details class="diag-details">
+              <summary class="diag-summary">
+                <span class="diag-title">🔧 诊断工具</span>
+                <span class="diag-sub">排查连接 · 列出数据库</span>
+              </summary>
+              <div class="diag-body">
+                <p class="card-desc">内置 Notion 诊断器：确认 token 是否有效、列出你集成可访问的所有数据库并一键复制 ID（再也不怕填错数据库 ID 了）。</p>
+                <div class="diag-actions">
+                  <button id="diag-test-btn" class="btn btn-outline">① 测试 Token</button>
+                  <button id="diag-list-btn" class="btn btn-outline">② 列出我的数据库</button>
+                </div>
+                <pre id="diag-output" class="diag-output">结果会显示在这里…</pre>
+                <div id="diag-dblist" class="diag-dblist">
+                  <p class="form-hint">点「② 列出我的数据库」后，这里会显示你 Notion 里可访问的所有数据库，每个都带「复制 ID」按钮。</p>
+                </div>
+                <p class="form-hint" style="margin-top:8px;line-height:1.6">
+                  💡 若列表为空：说明你的集成还没被「连接」到数据库。去 Notion 打开对应数据库 → 右上角 <b>⋯</b> → <b>Connections</b> → 添加你的集成，再回来点「列出」即可。
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 设置 ===== -->
+      <section id="page-settings" class="page">
+        <div class="page-header">
+          <h2>⚙️ 设置</h2>
+        </div>
+        <div class="settings-grid">
+          <div class="setting-card">
+            <h3>🎨 外观主题</h3>
+            <div class="theme-options">
+              <button class="theme-opt active" data-theme="light">☀️ 浅色</button>
+              <button class="theme-opt" data-theme="dark">🌙 深色</button>
+              <button class="theme-opt" data-theme="pink">🌸 粉色</button>
+              <button class="theme-opt" data-theme="lavender">💜 薰衣草</button>
+              <button class="theme-opt" data-theme="sunny">🌻 暖阳</button>
+              <button class="theme-opt" data-theme="blush">🌷 粉樱</button>
+              <button class="theme-opt" data-theme="peach">🍑 桃橘</button>
+              <button class="theme-opt" data-theme="mint">🍃 薄荷</button>
+              <button class="theme-opt" data-theme="sky">🌊 海盐</button>
+              <button class="theme-opt" data-theme="candy">🍬 糖果</button>
+            </div>
+            <div class="font-size-control" style="margin-top:14px">
+              <label>字号大小</label>
+              <input type="range" id="font-size-slider" min="12" max="22" value="16">
+              <span id="font-size-val">16px</span>
+            </div>
+          </div>
+          <div class="setting-card">
+            <h3>💾 数据管理</h3>
+            <div class="data-actions">
+              <button id="export-data-btn" class="btn btn-outline">📥 导出所有数据</button>
+              <button id="import-data-btn" class="btn btn-outline">📤 导入数据</button>
+              <input type="file" id="import-file-input" accept=".json" hidden>
+              <button id="clear-data-btn" class="btn btn-danger">🗑️ 清空数据</button>
+            </div>
+          </div>
+          <div class="setting-card">
+            <h3>👤 头像</h3>
+            <div class="profile-mini">
+              <img id="settings-avatar" class="profile-mini-avatar" alt="头像">
+              <div class="profile-mini-info">
+                <button class="btn btn-outline btn-sm" id="open-profile-from-settings" type="button">更换头像</button>
+              </div>
+            </div>
+          </div>
+          <div class="setting-card">
+            <h3>ℹ️ 关于</h3>
+            <p>私人知识库 v1.2.0</p>
+            <p class="text-muted">一个可爱、私密、属于你自己的知识管理小天地 🌸</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 底部导航栏 (移动端) -->
+    <nav class="bottom-nav">
+      <a href="#" data-page="dashboard" class="bottom-nav-item active">
+        <span class="nav-emoji">🏠</span>
+        <span class="nav-label">首页</span>
+      </a>
+      <a href="#" data-page="pdfs" class="bottom-nav-item">
+        <span class="nav-emoji">📚</span>
+        <span class="nav-label">PDF</span>
+      </a>
+      <a href="#" data-page="notes" class="bottom-nav-item nav-center-btn">
+        <span class="nav-emoji">✏️</span>
+        <span class="nav-label">写</span>
+      </a>
+      <a href="#" data-page="memos" class="bottom-nav-item">
+        <span class="nav-emoji">📌</span>
+        <span class="nav-label">备忘</span>
+      </a>
+      <a href="#" data-page="tips" class="bottom-nav-item">
+        <span class="nav-emoji">💡</span>
+        <span class="nav-label">攻略</span>
+      </a>
+      <a href="#" data-page="todos" class="bottom-nav-item">
+        <span class="nav-emoji">✅</span>
+        <span class="nav-label">待办</span>
+      </a>
+      <a href="#" data-page="journals" class="bottom-nav-item">
+        <span class="nav-emoji">📔</span>
+        <span class="nav-label">日记</span>
+      </a>
+      <a href="#" data-page="secrets" class="bottom-nav-item">
+        <span class="nav-emoji">🔒</span>
+        <span class="nav-label">秘密</span>
+      </a>
+      <a href="#" data-page="settings" class="bottom-nav-item">
+        <span class="nav-emoji">⚙️</span>
+        <span class="nav-label">设置</span>
+      </a>
+    </nav>
+
+    <!-- 头像设置弹窗 -->
+    <div id="profile-modal" class="modal hidden">
+      <div class="modal-overlay"></div>
+      <div class="modal-content">
+        <h3>🌟 设置头像</h3>
+        <div class="profile-avatar-wrap">
+          <img id="profile-avatar-preview" class="profile-avatar" alt="头像">
+          <button class="icon-btn profile-avatar-edit" id="avatar-upload-btn" title="上传头像">📷</button>
+        </div>
+        <input type="file" id="avatar-input" accept="image/*" hidden>
+        <div class="modal-actions">
+          <button class="btn btn-cancel" onclick="closeProfileModal()">取消</button>
+          <button class="btn btn-primary" id="save-profile-btn">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div id="toast" class="toast hidden"></div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/db.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js"></script>
+  <script src="js/app.js"></script>
+  <!-- 临时：注销旧 Service Worker 以清除缓存（开发阶段避免缓存问题） -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        regs.forEach(reg => reg.unregister());
+      });
+    }
+  </script>
+</body>
+</html>
