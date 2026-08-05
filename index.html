@@ -733,8 +733,9 @@
               <p class="form-hint">在 Notion 文案数据库页面 → 右上角 ⋯ → 复制链接，ID 是链接中 / 后的那段。拉过来的每条都会自动标记为「📋 文案」类型，并带上「发布平台 / 文案标签」。</p>
             </div>
             <div class="form-group">
-              <label>CORS 代理地址（可选，仅当连不上时用）</label>
-              <input type="text" id="notion-proxy" placeholder="如 https://你的代理/ ，留空则直连">
+              <label>CORS 代理地址（可选，默认已自动配置）</label>
+              <input type="text" id="notion-proxy" placeholder="留空则自动使用公共代理，直连会报错">
+              <p class="form-hint">云端部署（GitHub Pages 等）已自动通过公共代理绕过 CORS 限制。只有当公共代理不可用时才需手动填写。</p>
             </div>
             <div class="form-group journal-db-group">
               <label>📔 日记模块 — Notion 数据库 ID（每个模块独立连接）</label>
@@ -762,9 +763,8 @@
             <button id="save-notion-btn" class="btn btn-primary">保存设置</button>
             <div id="notion-status" class="notion-status"></div>
             <p class="form-hint" style="margin-top:10px;line-height:1.6">
-              ⚠️ 若测试连接提示「网络错误」：多半是当前托管环境(CloudStudio)的安全策略拦截了对
-              api.notion.com 的请求。解决办法——在电脑本地用 <code>python -m http.server</code> 打开本应用，
-              或把整个文件夹用任意静态服务器托管，即可正常连接 Notion（移动端也同理）。
+              💡 <b>CORS 问题已自动处理</b>：云端部署时会自动通过公共代理访问 Notion API，无需本地服务器。
+              如果仍报错，可在上方「CORS 代理地址」填入其他代理，或检查 API Key 是否正确。
             </p>
           </div>
 

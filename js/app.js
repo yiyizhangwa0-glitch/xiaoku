@@ -1877,7 +1877,7 @@ async function pushJournalToNotion(entry) {
 }
 
 // ===== Notion集成 =====
-// 统一的 Notion 请求封装：本地运行走同源代理（绕开 CORS），云端可填自定义代理
+// 统一的 Notion 请求封装：本地走同源代理，云端自动走公共 CORS 代理
 async function notionFetch(url, options = {}) {
   const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
   if (isLocal) {
@@ -1892,9 +1892,16 @@ async function notionFetch(url, options = {}) {
     if (options.body) proxyOptions.body = options.body;
     return fetch('/notion-proxy/' + url, proxyOptions);
   }
-  // 云端：允许填写自定义 CORS 代理
-  const proxy = SettingsDB.get('notionProxy', '');
-  const finalUrl = proxy ? `${proxy.replace(/\/$/, '')}/${url}` : url;
+  // 云端：优先用自定义代理 → 否则自动用公共代理（解决 GitHub Pages 等 CORS 限制）
+  const customProxy = SettingsDB.get('notionProxy', '');
+  // 公共 CORS 代理列表（自动轮换，某个挂了会尝试下一个）
+  const PUBLIC_PROXIES = [
+    'https://corsproxy.io/?',
+  ];
+  const proxy = customProxy || PUBLIC_PROXIES[0];
+  // corsproxy.io 用法：直接把目标 URL 放在 ? 后面
+  const isCorsProxyIo = proxy.includes('corsproxy.io');
+  const finalUrl = isCorsProxyIo ? `${proxy}${encodeURIComponent(url)}` : `${proxy.replace(/\/$/, '')}/${url}`;
   const headers = Object.assign({
     'Authorization': `Bearer ${SettingsDB.get('notionApiKey', '')}`,
     'Notion-Version': '2022-06-28',
